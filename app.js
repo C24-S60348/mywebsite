@@ -1,11 +1,112 @@
 /**
  * Ular Ular guide page interactions:
- * 1. Flowchart tab switcher (Main flow / Question flow)
- * 2. A-Z timeline phase filter
- * 3. Nav active-state on scroll
+ * 1. Night mode toggle (saved in localStorage)
+ * 2. "Start Here" checklist with progress + saved state
+ * 3. Flowchart tab switcher (Main flow / Question flow)
+ * 4. A-Z timeline phase filter
+ * 5. Nav active-state on scroll
  */
 (function () {
   'use strict';
+
+  // ---------- Night mode ----------
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  const THEME_KEY = 'ular-theme';
+
+  function getPreferredTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch (e) { /* ignore */ }
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    if (!themeBtn) return;
+    const isDark = theme === 'dark';
+    themeBtn.setAttribute('aria-pressed', String(isDark));
+    themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to night mode');
+    themeBtn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to night mode');
+    const icon = themeBtn.querySelector('.toggle-icon');
+    const text = themeBtn.querySelector('.toggle-text');
+    if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+    if (text) text.textContent = isDark ? 'Light mode' : 'Night mode';
+  }
+
+  applyTheme(getPreferredTheme());
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+    });
+  }
+
+  // ---------- "Do this first" checklist ----------
+  const checks = Array.from(document.querySelectorAll('.todo-check[data-task]'));
+  const progressFill = document.getElementById('progress-fill');
+  const progressText = document.getElementById('progress-text');
+  const progressPct = document.getElementById('progress-pct');
+  const progressBar = document.getElementById('progress-bar');
+  const resetBtn = document.getElementById('reset-checklist');
+  const CHECK_KEY = 'ular-checklist-v1';
+
+  function loadChecks() {
+    try {
+      const raw = localStorage.getItem(CHECK_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveChecks(state) {
+    try { localStorage.setItem(CHECK_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  function updateProgress() {
+    const total = checks.length;
+    const done = checks.filter((c) => c.checked).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    if (progressFill) progressFill.style.width = pct + '%';
+    if (progressText) progressText.textContent = done + ' of ' + total + ' done';
+    if (progressPct) progressPct.textContent = pct + '%';
+    if (progressBar) {
+      progressBar.setAttribute('aria-valuenow', String(pct));
+      progressBar.setAttribute('aria-valuemax', '100');
+    }
+    checks.forEach((c) => {
+      const item = c.closest('.todo-item');
+      if (item) item.classList.toggle('done', c.checked);
+    });
+  }
+
+  if (checks.length) {
+    const state = loadChecks();
+    checks.forEach((c) => {
+      const key = c.dataset.task;
+      c.checked = !!state[key];
+      c.addEventListener('change', function () {
+        const current = loadChecks();
+        current[key] = c.checked;
+        saveChecks(current);
+        updateProgress();
+      });
+    });
+    updateProgress();
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      checks.forEach((c) => { c.checked = false; });
+      saveChecks({});
+      updateProgress();
+    });
+  }
 
   // ---------- Flowchart tabs ----------
   const tabs = Array.from(document.querySelectorAll('.flow-tab[data-flow]'));
@@ -25,8 +126,6 @@
 
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => activateFlow(tab.dataset.flow));
-
-    // Keyboard navigation for tabs (Left/Right arrows)
     tab.addEventListener('keydown', (e) => {
       let next = -1;
       if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
@@ -48,14 +147,12 @@
     filterBtns.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.filter === filter);
     });
-
     let visible = 0;
     steps.forEach((step) => {
       const match = filter === 'all' || step.dataset.phase === filter;
       step.classList.toggle('hidden', !match);
       if (match) visible++;
     });
-
     if (countEl) {
       const label = visible === 1 ? 'step' : 'steps';
       countEl.textContent = visible + ' ' + label + (filter === 'all' ? '' : ' shown');
@@ -68,21 +165,16 @@
 
   // ---------- Nav active state on scroll ----------
   const navLinks = Array.from(document.querySelectorAll('.page-nav a[href^="#"]'));
-  const sectionIds = navLinks
-    .map((a) => a.getAttribute('href'))
-    .filter((h) => h && h.length > 1);
-  const sections = sectionIds
-    .map((id) => document.querySelector(id))
-    .filter(Boolean);
+  const sectionIds = navLinks.map((a) => a.getAttribute('href')).filter((h) => h && h.length > 1);
+  const sections = sectionIds.map((id) => document.querySelector(id)).filter(Boolean);
 
   function updateNav() {
-    let current = '';
-    const offset = 140; // header/nav height allowance
+    let current = sectionIds[0] || '';
+    const offset = 140;
     sections.forEach((section) => {
       const top = section.getBoundingClientRect().top;
       if (top <= offset) current = '#' + section.id;
     });
-    // If at very bottom, highlight last
     if ((window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 60)) {
       current = sectionIds[sectionIds.length - 1] || current;
     }
@@ -91,7 +183,6 @@
     });
   }
 
-  // Throttle scroll updates with rAF
   let ticking = false;
   window.addEventListener('scroll', () => {
     if (!ticking) {
@@ -103,7 +194,6 @@
     }
   }, { passive: true });
 
-  // Initial state
   applyFilter('all');
   updateNav();
 })();
