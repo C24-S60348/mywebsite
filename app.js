@@ -108,33 +108,43 @@
     });
   }
 
-  // ---------- Flowchart tabs ----------
-  const tabs = Array.from(document.querySelectorAll('.flow-tab[data-flow]'));
-  const panels = Array.from(document.querySelectorAll('.flow-panel'));
+  // ---------- Tabs (flowchart + mode switcher) ----------
+  // Each .flow-tabs group controls only the panels listed in its buttons' aria-controls.
+  const tabGroups = Array.from(document.querySelectorAll('[role="tablist"]'));
 
-  function activateFlow(panelId) {
-    tabs.forEach((tab) => {
-      const isActive = tab.dataset.flow === panelId;
-      tab.classList.toggle('active', isActive);
-      tab.setAttribute('aria-selected', String(isActive));
-      tab.setAttribute('tabindex', isActive ? '0' : '-1');
-    });
-    panels.forEach((panel) => {
-      panel.classList.toggle('active', panel.id === panelId);
-    });
-  }
+  tabGroups.forEach((group) => {
+    const tabs = Array.from(group.querySelectorAll('.flow-tab[data-flow]'));
+    if (!tabs.length) return;
+    const panels = tabs
+      .map((tab) => document.getElementById(tab.getAttribute('aria-controls')))
+      .filter(Boolean);
 
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activateFlow(tab.dataset.flow));
-    tab.addEventListener('keydown', (e) => {
-      let next = -1;
-      if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
-      if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-      if (next !== -1) {
-        e.preventDefault();
-        tabs[next].focus();
-        activateFlow(tabs[next].dataset.flow);
-      }
+    function activate(panelId) {
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.flow === panelId;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.setAttribute('tabindex', isActive ? '0' : '-1');
+      });
+      panels.forEach((panel) => {
+        panel.classList.toggle('active', panel.id === panelId);
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab.dataset.flow));
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End') next = tabs.length - 1;
+        if (next !== -1) {
+          e.preventDefault();
+          tabs[next].focus();
+          activate(tabs[next].dataset.flow);
+        }
+      });
     });
   });
 

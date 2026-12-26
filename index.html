@@ -343,8 +343,14 @@
         You can make <strong>both versions</strong> using the same game logic. The rules, questions, snakes, ladders, and multiplayer turns stay the same &mdash; only the <strong>camera and how the player moves</strong> changes.
       </p>
 
-      <div class="mechanic-grid">
-        <div class="mechanic-card safe">
+      <div class="flow-tabs mode-tabs" role="tablist" aria-label="Game version views">
+        <button class="flow-tab active" role="tab" aria-selected="true" aria-controls="mode-a" id="tab-mode-a" data-flow="mode-a">🗺️ Version A: Board View</button>
+        <button class="flow-tab" role="tab" aria-selected="false" aria-controls="mode-b" id="tab-mode-b" data-flow="mode-b">🚶 Version B: Player View</button>
+        <button class="flow-tab" role="tab" aria-selected="false" aria-controls="mode-both" id="tab-mode-both" data-flow="mode-both">🔁 How to support both</button>
+      </div>
+
+      <div class="flow-panel active" id="mode-a" role="tabpanel" aria-labelledby="tab-mode-a">
+        <div class="mechanic-card safe mode-card">
           <span class="m-icon" aria-hidden="true">🗺️</span>
           <h3>Version A &mdash; Board View (see the board)</h3>
           <p>The camera looks down at the whole board like a real board game. Players see everyone’s tokens moving.</p>
@@ -354,7 +360,10 @@
             <div class="outcome-row good"><strong>Good for:</strong> <span>Classic board-game feel, easy to see all positions. Best to build first.</span></div>
           </div>
         </div>
-        <div class="mechanic-card ladder">
+      </div>
+
+      <div class="flow-panel" id="mode-b" role="tabpanel" aria-labelledby="tab-mode-b">
+        <div class="mechanic-card ladder mode-card">
           <span class="m-icon" aria-hidden="true">🚶</span>
           <h3>Version B &mdash; Player View (you ARE the player)</h3>
           <p>You control/walk as the character on the giant board. When you roll, your character moves forward across the tiles.</p>
@@ -364,10 +373,13 @@
             <div class="outcome-row good"><strong>Good for:</strong> <span>Immersive, fun, feels like an obby/adventure. Great as version 2.</span></div>
           </div>
         </div>
-        <div class="mechanic-card ladder" style="background:#f7f9ff; border-color:#ccd9f2;">
+      </div>
+
+      <div class="flow-panel" id="mode-both" role="tabpanel" aria-labelledby="tab-mode-both">
+        <div class="mechanic-card both mode-card">
           <span class="m-icon" aria-hidden="true">🔁</span>
           <h3>How to support both</h3>
-          <p>Use one game manager (rules/turns/questions). Add a mode switch.</p>
+          <p>Use one game manager (rules/turns/questions). Add a mode switch so you can pick board view or player view.</p>
           <div class="outcome">
             <div class="outcome-row neutral"><strong>Same:</strong> <span>BoardConfig, QuestionBank, dice, turn order, snake/ladder rule, RemoteEvents.</span></div>
             <div class="outcome-row neutral"><strong>Different:</strong> <span>Camera script + movement style (tween token vs move character) + UI placement.</span></div>
@@ -377,7 +389,7 @@
       </div>
 
       <div class="card card-pad" style="margin-top:22px;">
-        <h3 style="margin:0 0 10px; color:#183a2a;">How "You ARE the player" movement works (Version B)</h3>
+        <h3 style="margin:0 0 10px; color:var(--ink);">How "You ARE the player" movement works (Version B)</h3>
         <p style="margin:0 0 12px; color:var(--muted); line-height:1.75;">In Roblox, each player already has a character (<code>HumanoidRootPart</code>). When the dice rolls, the server moves that character to the next tiles. Example idea:</p>
         <pre style="margin:0; background:#111827; color:#e5eef7; padding:18px; border-radius:12px; overflow:auto; font-size:0.86rem; line-height:1.7;"><code>-- Server: move the player's character to a tile position
 local function moveCharacterToTile(player, tileNumber)

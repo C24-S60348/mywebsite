@@ -515,12 +515,16 @@ code {
 .mechanic-card.ladder { background: #f2fbf6; border-color: #bfe5cd; }
 .mechanic-card.snake { background: #fef7f6; border-color: #f2d0cd; }
 .mechanic-card.safe { background: #f5f9fd; border-color: #ccdeef; }
+.mechanic-card.both { background: #f7f9ff; border-color: #ccd9f2; }
 .mechanic-card .m-icon { font-size: 30px; margin-bottom: 10px; display: block; }
 .mechanic-card h3 { margin: 0 0 10px; font-size: 1.1rem; }
 .mechanic-card.ladder h3 { color: #1a704d; }
 .mechanic-card.snake h3 { color: #b84f4a; }
 .mechanic-card.safe h3 { color: #2f6da8; }
+.mechanic-card.both h3 { color: #3d4f8f; }
 .mechanic-card p { margin: 0 0 14px; font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+.mode-card { max-width: 980px; }
+.mode-tabs { margin-bottom: 16px; }
 .outcome { display: grid; gap: 8px; }
 .outcome-row {
   display: flex;
@@ -674,6 +678,8 @@ html[data-theme="dark"] .outcome-row.neutral { background: rgba(114, 178, 242, 0
 html[data-theme="dark"] .mechanic-card.ladder { background: #162a21; border-color: #2f5f48; }
 html[data-theme="dark"] .mechanic-card.snake { background: #2a1e1d; border-color: #6a3a38; }
 html[data-theme="dark"] .mechanic-card.safe { background: #18242f; border-color: #345272; }
+html[data-theme="dark"] .mechanic-card.both { background: #1a1f33; border-color: #3f4f86; }
+html[data-theme="dark"] .mechanic-card.both h3 { color: #c9d5ff; }
 html[data-theme="dark"] .tag.up { background: #1a3f30; color: #86e3bc; }
 html[data-theme="dark"] .tag.stay { background: #3a2f12; color: #f2cc72; }
 html[data-theme="dark"] .tag.down { background: #3f2322; color: #f3a9a5; }
