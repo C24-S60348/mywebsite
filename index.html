@@ -77,9 +77,11 @@
       <div class="wrap">
         <a href="#start" class="active">Start Here</a>
         <a href="#overview">Game Overview</a>
+        <a href="#modes">2 Versions</a>
         <a href="#flow">Game Flow</a>
         <a href="#steps">A&ndash;Z Steps</a>
         <a href="#prep">What to Prepare</a>
+        <a href="#build">Build in Studio</a>
         <a href="#tips">Tips</a>
       </div>
     </nav>
@@ -328,6 +330,68 @@
             <div class="outcome-row neutral"><strong>➡️ Result:</strong> <span>Stay on the tile. Turn ends, next player's turn.</span></div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TWO VERSIONS ==================== -->
+  <section class="section alt" id="modes">
+    <div class="wrap">
+      <div class="section-label"><span class="dot"></span> Two versions</div>
+      <h2>Two ways to play (same game, different camera)</h2>
+      <p class="section-intro">
+        You can make <strong>both versions</strong> using the same game logic. The rules, questions, snakes, ladders, and multiplayer turns stay the same &mdash; only the <strong>camera and how the player moves</strong> changes.
+      </p>
+
+      <div class="mechanic-grid">
+        <div class="mechanic-card safe">
+          <span class="m-icon" aria-hidden="true">🗺️</span>
+          <h3>Version A &mdash; Board View (see the board)</h3>
+          <p>The camera looks down at the whole board like a real board game. Players see everyone’s tokens moving.</p>
+          <div class="outcome">
+            <div class="outcome-row neutral"><strong>Camera:</strong> <span>Fixed top-down / angled overhead camera showing the full board.</span></div>
+            <div class="outcome-row neutral"><strong>Player:</strong> <span>A token/pawn (or small avatar) hops tile to tile.</span></div>
+            <div class="outcome-row good"><strong>Good for:</strong> <span>Classic board-game feel, easy to see all positions. Best to build first.</span></div>
+          </div>
+        </div>
+        <div class="mechanic-card ladder">
+          <span class="m-icon" aria-hidden="true">🚶</span>
+          <h3>Version B &mdash; Player View (you ARE the player)</h3>
+          <p>You control/walk as the character on the giant board. When you roll, your character moves forward across the tiles.</p>
+          <div class="outcome">
+            <div class="outcome-row neutral"><strong>Camera:</strong> <span>Third-person follow camera behind the player (default Roblox camera works).</span></div>
+            <div class="outcome-row neutral"><strong>Player:</strong> <span>Your Roblox avatar walks/jumps or is tweened tile-to-tile on the 3D board.</span></div>
+            <div class="outcome-row good"><strong>Good for:</strong> <span>Immersive, fun, feels like an obby/adventure. Great as version 2.</span></div>
+          </div>
+        </div>
+        <div class="mechanic-card ladder" style="background:#f7f9ff; border-color:#ccd9f2;">
+          <span class="m-icon" aria-hidden="true">🔁</span>
+          <h3>How to support both</h3>
+          <p>Use one game manager (rules/turns/questions). Add a mode switch.</p>
+          <div class="outcome">
+            <div class="outcome-row neutral"><strong>Same:</strong> <span>BoardConfig, QuestionBank, dice, turn order, snake/ladder rule, RemoteEvents.</span></div>
+            <div class="outcome-row neutral"><strong>Different:</strong> <span>Camera script + movement style (tween token vs move character) + UI placement.</span></div>
+            <div class="outcome-row good"><strong>Tip:</strong> <span>Build Version A first, then add Version B by changing camera &amp; movement.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:22px;">
+        <h3 style="margin:0 0 10px; color:#183a2a;">How "You ARE the player" movement works (Version B)</h3>
+        <p style="margin:0 0 12px; color:var(--muted); line-height:1.75;">In Roblox, each player already has a character (<code>HumanoidRootPart</code>). When the dice rolls, the server moves that character to the next tiles. Example idea:</p>
+        <pre style="margin:0; background:#111827; color:#e5eef7; padding:18px; border-radius:12px; overflow:auto; font-size:0.86rem; line-height:1.7;"><code>-- Server: move the player's character to a tile position
+local function moveCharacterToTile(player, tileNumber)
+    local character = player.Character
+    local hrp = character and character:FindFirstChild("HumanoidRootPart")
+    local tile = workspace.Board.Tiles:FindFirstChild(tostring(tileNumber))
+    if hrp and tile then
+        -- Option 1: teleport instantly
+        hrp.CFrame = tile.CFrame + Vector3.new(0, 3, 0)
+
+        -- Option 2 (nicer): tween step-by-step (use TweenService in a loop)
+    end
+end</code></pre>
+        <p style="margin:12px 0 0; color:var(--muted); font-size:0.9rem; line-height:1.7;">For the board view (Version A), you do the same but point the camera down at the board and optionally use a small token model instead of the avatar.</p>
       </div>
     </div>
   </section>
@@ -1293,6 +1357,80 @@
     </div>
   </section>
 
+  <!-- ==================== BUILD IN STUDIO ==================== -->
+  <section class="section" id="build">
+    <div class="wrap">
+      <div class="section-label"><span class="dot"></span> Build in Roblox Studio</div>
+      <h2>How to make it in Roblox Studio (and how I can help)</h2>
+      <p class="section-intro">
+        Roblox Studio is a 3D editor like Blender in some ways, but it's made for <strong>games</strong>: you build with Parts/models, add scripts (Luau), press Play to test, and publish. You don't need Blender to start.
+      </p>
+
+      <div class="prep-grid">
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-icon" style="background:#e8f6ef;">🎮</div>
+            <div>
+              <h3>Roblox Studio vs Blender (quick)</h3>
+              <p>What's different</p>
+            </div>
+          </div>
+          <ul class="checklist">
+            <li><span class="check"></span><span><strong>Roblox Studio:</strong> build levels with Parts/blocks, CSG (union/negate), terrain, UI, scripts, multiplayer &mdash; all in one. Best for the board, tiles, UI, and game logic.</span></li>
+            <li><span class="check"></span><span><strong>Blender:</strong> make custom 3D models (a detailed snake, ladder, character prop). Export as <code>.fbx</code>/<code>.obj</code> and import into Studio (Avatar/Mesh Import).</span></li>
+            <li><span class="check opt"></span><span><strong>You can start with NO Blender.</strong> Use simple Studio Parts for tiles and basic snake/ladder shapes. Add fancy models later.</span></li>
+          </ul>
+        </div>
+
+        <div class="prep-card">
+          <div class="prep-card-head">
+            <div class="prep-icon" style="background:#ebf4ff;">🤖</div>
+            <div>
+              <h3>How I can help you</h3>
+              <p>What I can and can't do</p>
+            </div>
+          </div>
+          <ul class="checklist">
+            <li><span class="check"></span><span><strong>I can write/copy-paste scripts</strong> (Luau): GameManager, dice/turn logic, question system, RemoteEvents, DataStore, camera.</span></li>
+            <li><span class="check"></span><span><strong>I can generate a board</strong> with a command-bar script (the one in <code>roblox/BoardBuilder.server.lua</code> creates 100 tiles automatically).</span></li>
+            <li><span class="check"></span><span><strong>I can debug</strong> if you paste the error from Studio Output.</span></li>
+            <li><span class="check"></span><span><strong>I can plan UI/structure</strong> and give you the exact Explorer layout.</span></li>
+            <li><span class="check opt"></span><span><strong>I can't click inside your Roblox Studio GUI</strong> or publish for you. You paste the scripts into Studio and press Play/Publish.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:22px;">
+        <div style="display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0 0 6px; color:#183a2a;">Starter scripts (ready to copy)</h3>
+            <p style="margin:0; color:var(--muted); line-height:1.7;">I put starter Luau scripts in this repo. Copy them into Roblox Studio as shown in the README.</p>
+          </div>
+          <a class="gh-link" style="background:var(--green); border-color:var(--green); color:#fff;" href="https://github.com/C24-S60348/mywebsite/tree/main/roblox">Open roblox/ folder</a>
+        </div>
+        <div style="overflow:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+            <thead>
+              <tr style="text-align:left; border-bottom:2px solid var(--line);">
+                <th style="padding:10px 8px; color:#183a2a;">File</th>
+                <th style="padding:10px 8px; color:#183a2a;">Put in Studio</th>
+                <th style="padding:10px 8px; color:#183a2a;">What it does</th>
+              </tr>
+            </thead>
+            <tbody style="color:var(--muted);">
+              <tr style="border-bottom:1px solid var(--line);"><td style="padding:10px 8px;"><code>BoardBuilder.server.lua</code></td><td style="padding:10px 8px;">Command Bar (run once)</td><td style="padding:10px 8px;">Auto-creates 100 tiles, spawns, RemoteEvents.</td></tr>
+              <tr style="border-bottom:1px solid var(--line);"><td style="padding:10px 8px;"><code>BoardConfig.lua</code></td><td style="padding:10px 8px;">ReplicatedStorage (ModuleScript)</td><td style="padding:10px 8px;">Snake/ladder tile map + tile count.</td></tr>
+              <tr style="border-bottom:1px solid var(--line);"><td style="padding:10px 8px;"><code>QuestionBank.lua</code></td><td style="padding:10px 8px;">ReplicatedStorage (ModuleScript)</td><td style="padding:10px 8px;">Question/choices/answer list (server-side).</td></tr>
+              <tr style="border-bottom:1px solid var(--line);"><td style="padding:10px 8px;"><code>GameManager.server.lua</code></td><td style="padding:10px 8px;">ServerScriptService (Script)</td><td style="padding:10px 8px;">Turns, dice, move, question rule, win (the referee).</td></tr>
+              <tr><td style="padding:10px 8px;"><code>UI.client.lua</code></td><td style="padding:10px 8px;">StarterGui (LocalScript)</td><td style="padding:10px 8px;">Roll button, question popup, status messages.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:14px 0 0; color:var(--muted); font-size:0.9rem; line-height:1.7;"><strong>Fastest test:</strong> create a Baseplate → paste <code>BoardBuilder.server.lua</code> in Command Bar → add the 4 scripts → press Play. (For solo test, uncomment the auto-start line at the bottom of <code>GameManager</code>.)</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== TIPS ==================== -->
   <section class="section alt" id="tips">
     <div class="wrap">
@@ -1338,10 +1476,11 @@
         <br><span style="color:#7a8f84; font-size:0.84rem;">Made with plain HTML, CSS &amp; JS &mdash; no build tools needed.</span>
       </p>
       <div class="footer-links">
-        <a href="#overview">Overview</a>
+        <a href="#start">Start</a>
+        <a href="#modes">2 Versions</a>
         <a href="#flow">Flow</a>
-        <a href="#steps">A&ndash;Z</a>
-        <a href="#prep">Prepare</a>
+        <a href="#build">Build</a>
+        <a href="roblox/">Scripts</a>
       </div>
     </div>
   </footer>
