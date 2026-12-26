@@ -334,6 +334,9 @@ code {
 .flow-panel { display: none; }
 .flow-panel.active { display: block; }
 
+/* Accordion page sections (nav-controlled) */
+.section.panel-hidden { display: none !important; }
+
 /* A-Z Timeline */
 .timeline-controls {
   display: flex;

@@ -173,37 +173,52 @@
     btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
   });
 
-  // ---------- Nav active state on scroll ----------
+  // ---------- Accordion nav (show one section at a time) ----------
   const navLinks = Array.from(document.querySelectorAll('.page-nav a[href^="#"]'));
   const sectionIds = navLinks.map((a) => a.getAttribute('href')).filter((h) => h && h.length > 1);
-  const sections = sectionIds.map((id) => document.querySelector(id)).filter(Boolean);
+  // Control main content sections as accordion panels.
+  // "mechanic" has no nav item but is shown together with "overview".
+  const panelIds = ['start', 'overview', 'mechanic', 'modes', 'flow', 'steps', 'prep', 'build', 'tips'];
+  const panels = panelIds.map((id) => document.getElementById(id)).filter(Boolean);
 
-  function updateNav() {
-    let current = sectionIds[0] || '';
-    const offset = 140;
-    sections.forEach((section) => {
-      const top = section.getBoundingClientRect().top;
-      if (top <= offset) current = '#' + section.id;
+  function showPanel(targetId, options) {
+    const opts = options || {};
+    // "overview" also reveals the mechanic section (it follows overview in the story).
+    panels.forEach((panel) => {
+      const show = panel.id === targetId || (targetId === 'overview' && panel.id === 'mechanic');
+      panel.classList.toggle('panel-hidden', !show);
     });
-    if ((window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 60)) {
-      current = sectionIds[sectionIds.length - 1] || current;
-    }
     navLinks.forEach((link) => {
-      link.classList.toggle('active', link.getAttribute('href') === current);
+      const isActive = link.getAttribute('href') === '#' + targetId;
+      link.classList.toggle('active', isActive);
+      link.setAttribute('aria-current', isActive ? 'true' : 'false');
     });
+    if (opts.updateHash) {
+      try { history.replaceState(null, '', '#' + targetId); } catch (e) { /* ignore */ }
+    }
+    if (opts.scroll) {
+      const nav = document.querySelector('.page-nav');
+      const y = nav ? nav.getBoundingClientRect().bottom + window.scrollY + 8 : 0;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
   }
 
-  let ticking = false;
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        updateNav();
-        ticking = false;
-      });
-      ticking = true;
-    }
-  }, { passive: true });
+  navLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('#')) return;
+      const id = href.slice(1);
+      if (!document.getElementById(id)) return;
+      e.preventDefault();
+      showPanel(id, { updateHash: true, scroll: true });
+    });
+  });
 
+  // Initial panel: honor hash, else default to Start Here.
+  const hash = (location.hash || '').replace('#', '');
+  const initial = panelIds.includes(hash) ? hash : (sectionIds[0] || '#start').replace('#', '');
+  showPanel(initial, { updateHash: false, scroll: false });
+
+  // Re-apply filter counts (A-Z list may be hidden initially).
   applyFilter('all');
-  updateNav();
 })();
